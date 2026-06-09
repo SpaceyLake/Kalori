@@ -354,6 +354,23 @@ function Lexicon({ words, notes }) {
         </p>
       </RuleBox>
       <DataTable headers={['Meaning','Word']} rows={byCat('conj').map(w => [w.en, w.label])} />
+      <Sh3>Seasons</Sh3>
+      <RuleBox title="Season Roots">
+        <p style={{ color: "#b8b4ae" }}>Seasons are built from the warm/cold roots combined with <T>-ji</T> and <T>-ru</T> and the year word <T>noka</T>.</p>
+        <p style={{ fontSize: "1rem", color: "#8a9ab5", marginTop: "0.5rem", lineHeight: 2 }}>
+          <T>vä-</T> — warm &nbsp;&nbsp;<T>kä-</T> — cold<br />
+          <T>-ji</T> — emerging &nbsp;&nbsp;<T>-ru</T> — fading<br />
+          <T>noka</T> — year / season
+        </p>
+      </RuleBox>
+      <RuleBox title="Spring and Autumn synonyms">
+        <p style={{ color: "#b8b4ae" }}>Spring and autumn each have two names depending on perspective — what is arriving or what is leaving.</p>
+        <p style={{ fontSize: "1rem", color: "#8a9ab5", marginTop: "0.5rem", lineHeight: 2 }}>
+          <strong>Spring</strong> &nbsp;<T>väjinoka</T> (warmth emerging) or <T>kärunoka</T> (cold fading)<br />
+          <strong>Autumn</strong> &nbsp;<T>käjinoka</T> (cold emerging) or <T>värunoka</T> (warmth fading)
+        </p>
+      </RuleBox>
+      <DataTable headers={['Meaning','Word','Built from']} rows={byCat('seasons').map(w => [w.en, w.label, w.builtFrom ?? '—'])} />
     </div>
   )
 }
@@ -375,13 +392,58 @@ function Sentences({ data }) {
   )
 }
 
+function Writing({ data }) {
+  return (
+    <div>
+      <Note placeholder>No writing system has been designed yet. This section is reserved for future development.</Note>
+      <p style={{ color: "#b8b4ae", lineHeight: 1.7, marginBottom: "0.8rem" }}>Possible directions:</p>
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {[
+          ["Alphabet", "one symbol per phoneme, adapted from or inspired by Latin/Nordic runes"],
+          ["Syllabary", "one symbol per CV syllable, fitting given the strict CV phonotactics"],
+          ["Featural", "symbols encode phonetic features, like Korean Hangul"],
+        ].map(([t, d]) => (
+          <li key={t} style={{ padding: "0.4rem 0 0.4rem 1.2rem", color: "#b8b4ae", fontSize: "1.05rem", position: "relative" }}>
+            <span style={{ position: "absolute", left: 0, color: "#4a5568" }}>—</span><strong>{t}</strong> — {d}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Culture({ data }) {
+  return (
+    <div>
+      <Note placeholder>This section is reserved for cultural worldbuilding as the language develops.</Note>
+      <Sh3>Observations so far</Sh3>
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {[
+          "Greetings and agreement (cho, chä) are short and open — approachable and immediate",
+          "The root nä- appears in give (nävo) — a possible cultural link between warmth and generosity",
+          "The moon (luva) has a soft, intimate sound — may reflect cultural significance",
+        "The past tense particle va and future particle so are the same roots as yesterday (vaka) and tomorrow (soka) — time and grammar are unified in Kälori",
+        "The distinction between ka (full 24h cycle) and sälika (sunlit hours) reflects a Nordic cultural awareness of light and darkness",
+          "The va- and kä- morpheme system reflects a culture attuned to weather and water",
+        ].map(t => (
+          <li key={t} style={{ padding: "0.4rem 0 0.4rem 1.2rem", color: "#b8b4ae", fontSize: "1.05rem", position: "relative" }}>
+            <span style={{ position: "absolute", left: 0, color: "#4a5568" }}>—</span>{t}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 // ── Main Reference component ──────────────────────────────────────────────────
 const SECTIONS = [
-  { id: 'overview',   title: 'Overview',         icon: '◈' },
+  { id: 'overview',   title: 'Overview',          icon: '◈' },
   { id: 'phonology',  title: 'Phonology',         icon: '◎' },
   { id: 'grammar',    title: 'Grammar',           icon: '◉' },
-  { id: 'lexicon',    title: 'Lexicon',            icon: '◇' },
+  { id: 'lexicon',    title: 'Lexicon',           icon: '◇' },
   { id: 'sentences',  title: 'Example Sentences', icon: '◌' },
+  { id: 'writing',    title: 'Writing System',    icon: '◫' },
+  { id: 'culture',    title: 'Culture & Notes',    icon: '◍' },
 ]
 
 export default function Reference({ data, words, notes }) {
@@ -394,6 +456,8 @@ export default function Reference({ data, words, notes }) {
       case 'grammar':   return <Grammar />
       case 'lexicon':   return <Lexicon words={words} notes={notes} />
       case 'sentences': return <Sentences data={data} />
+      case 'writing':   return <Writing data={data} />
+      case 'culture':   return <Culture data={data} />
       default: return null
     }
   }

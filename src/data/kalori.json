@@ -205,7 +205,15 @@
     { "id": "tesa",      "label": "tesa",      "en": "because",                "cat": "conj" },
     { "id": "sovi",      "label": "sovi",      "en": "so / therefore",         "cat": "conj" },
     { "id": "ni",        "label": "ni",        "en": "if",                     "cat": "conj" },
-    { "id": "sa",        "label": "sa",        "en": "that",                   "cat": "conj" }
+    { "id": "sa",        "label": "sa",        "en": "that",                   "cat": "conj" },
+    
+    { "id": "noka",      "label": "noka",      "en": "year",                   "cat": "seasons" },
+    { "id": "känoka",    "label": "känoka",    "en": "winter",                 "cat": "seasons", "builtFrom": "kä + noka (cold-year)" },
+    { "id": "vänoka",    "label": "vänoka",    "en": "summer",                 "cat": "seasons", "builtFrom": "vä + noka (warm-year)" },
+    { "id": "väjinoka",  "label": "väjinoka",  "en": "spring",                 "cat": "seasons", "builtFrom": "vä + ji + noka (warmth emerging)" },
+    { "id": "kärunoka",  "label": "kärunoka",  "en": "spring (synonym)",       "cat": "seasons", "builtFrom": "kä + ru + noka (cold fading)" },
+    { "id": "käjinoka",  "label": "käjinoka",  "en": "autumn",                 "cat": "seasons", "builtFrom": "kä + ji + noka (cold emerging)" },
+    { "id": "värunoka",  "label": "värunoka",  "en": "autumn (synonym)",       "cat": "seasons", "builtFrom": "vä + ru + noka (warmth fading)" }
   ],
 
   "links": [
