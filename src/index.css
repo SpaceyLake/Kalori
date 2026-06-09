@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:        #0b0f16;
+  --bg-card:   #0e1117;
+  --bg-inset:  #131820;
+  --border:    #1e2330;
+  --border-2:  #2a2f3a;
+  --accent:    #4a6080;
+  --gold:      #c9b99a;
+  --text:      #d4cfc7;
+  --text-mid:  #b8b4ae;
+  --text-dim:  #7a7a8a;
+  --text-faint:#4a5568;
+  --blue:      #7aa2c8;
+  --red:       #c47a7a;
+}
+
+html, body, #root {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+
+/* Typography helpers */
+.cinzel { font-family: 'Cinzel', serif; }
+.italic { font-style: italic; }
+.gold   { color: var(--gold); }
+.dim    { color: var(--text-dim); }
+.faint  { color: var(--text-faint); }
+
+/* Shared input style */
+input[type="text"], input[type="search"], select, textarea {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-2);
+  color: var(--text);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 0.95rem;
+  border-radius: 3px;
+  outline: none;
+  padding: 0.35rem 0.7rem;
+}
+input[type="text"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+input::placeholder { color: var(--text-faint); }
+
+/* Shared button */
+button {
+  font-family: 'Crimson Pro', Georgia, serif;
+  cursor: pointer;
+}
