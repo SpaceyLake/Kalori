@@ -3,7 +3,7 @@ import * as d3 from 'd3'
 
 export default function WordMap({
   words, links, notes, categories, relationTypes,
-  onAddLink, onDeleteLink, onSetNote, onDeleteWord,
+  onAddLink, onDeleteLink, onSetNote, onUpdateWord, onDeleteWord,
 }) {
   const svgRef   = useRef(null)
   const simRef   = useRef(null)
@@ -16,6 +16,8 @@ export default function WordMap({
   const [relType,    setRelType]    = useState(relationTypes[0].id)
   const [panel,      setPanel]      = useState(null)   // word id
   const [noteEdit,   setNoteEdit]   = useState('')
+  const [editing,    setEditing]    = useState(false)
+  const [editForm,   setEditForm]   = useState({})
   const [tooltip,    setTooltip]    = useState(null)
   const [showLegend, setShowLegend] = useState(true)
 
@@ -146,6 +148,9 @@ export default function WordMap({
     return () => sim.stop()
   }, [words, links, filter, catFilter, linkSrc])
 
+  // Reset edit state when the selected word changes
+  useEffect(() => { setEditing(false) }, [panel])
+
   // ── Helpers ─────────────────────────────────────────────────────────────────
   const confirmLink = () => {
     if (!pending) return
@@ -159,6 +164,27 @@ export default function WordMap({
   const saveNote = () => {
     onSetNote(panel, noteEdit)
   }
+
+  const startEdit = () => {
+    setEditForm({
+      label:     panelWord.label,
+      en:        panelWord.en,
+      cat:       panelWord.cat,
+      builtFrom: panelWord.builtFrom ?? '',
+    })
+    setEditing(true)
+  }
+
+  const saveEdit = () => {
+    if (!editForm.label.trim() || !editForm.en.trim()) return
+    const updated = { ...panelWord, label: editForm.label.trim(), en: editForm.en.trim(), cat: editForm.cat }
+    if (editForm.builtFrom.trim()) updated.builtFrom = editForm.builtFrom.trim()
+    else delete updated.builtFrom
+    onUpdateWord(updated)
+    setEditing(false)
+  }
+
+  const setField = (k, v) => setEditForm(f => ({ ...f, [k]: v }))
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -256,23 +282,68 @@ export default function WordMap({
       }}>
         {panelWord ? (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.2rem' }}>
-              <span style={{ fontStyle: 'italic', fontSize: '1.7rem', color: 'var(--gold)' }}>{panelWord.label}</span>
-              <button onClick={() => setPanel(null)} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', fontSize: '1rem' }}>✕</button>
-            </div>
-            <div style={{ color: 'var(--text-dim)', fontSize: '0.95rem', marginBottom: '0.8rem' }}>{panelWord.en}</div>
-            <span style={{
-              display: 'inline-block', fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase',
-              fontFamily: "'Cinzel',serif", padding: '0.2rem 0.5rem', borderRadius: 2, marginBottom: '1rem',
-              background: (catColor[panelWord.cat] ?? '#aaa') + '22',
-              color: catColor[panelWord.cat] ?? '#aaa',
-              border: '1px solid ' + (catColor[panelWord.cat] ?? '#aaa') + '55',
-            }}>{panelWord.cat}</span>
-
-            {panelWord.builtFrom && (
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-dim)', marginBottom: '1rem', fontStyle: 'italic' }}>
-                Built from: {panelWord.builtFrom}
+            {editing ? (
+              <div style={{ marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem' }}>
+                  <span style={{ fontFamily: "'Cinzel',serif", fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-faint)' }}>Edit word</span>
+                  <button onClick={() => setEditing(false)} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', fontSize: '1rem', cursor: 'pointer' }}>✕</button>
+                </div>
+                <PanelField label="Kälori word">
+                  <input value={editForm.label} onChange={e => setField('label', e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && saveEdit()}
+                    style={{ width: '100%', boxSizing: 'border-box' }} />
+                </PanelField>
+                <PanelField label="English meaning">
+                  <input value={editForm.en} onChange={e => setField('en', e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && saveEdit()}
+                    style={{ width: '100%', boxSizing: 'border-box' }} />
+                </PanelField>
+                <PanelField label="Category">
+                  <select value={editForm.cat} onChange={e => setField('cat', e.target.value)}
+                    style={{ width: '100%', boxSizing: 'border-box' }}>
+                    {categories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                  </select>
+                </PanelField>
+                <PanelField label="Built from">
+                  <input value={editForm.builtFrom} onChange={e => setField('builtFrom', e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && saveEdit()}
+                    placeholder="e.g. kä- + va + lu"
+                    style={{ width: '100%', boxSizing: 'border-box' }} />
+                </PanelField>
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.7rem' }}>
+                  <button onClick={saveEdit} style={{
+                    background: 'var(--accent)', border: '1px solid var(--accent)',
+                    color: '#e8e0d4', fontSize: '0.82rem', padding: '0.3rem 0.8rem', borderRadius: 3, cursor: 'pointer',
+                  }}>Save</button>
+                  <button onClick={() => setEditing(false)} style={{
+                    background: 'none', border: '1px solid var(--border-2)',
+                    color: 'var(--text-dim)', fontSize: '0.82rem', padding: '0.3rem 0.7rem', borderRadius: 3, cursor: 'pointer',
+                  }}>Cancel</button>
+                </div>
               </div>
+            ) : (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.2rem' }}>
+                  <span style={{ fontStyle: 'italic', fontSize: '1.7rem', color: 'var(--gold)' }}>{panelWord.label}</span>
+                  <div style={{ display: 'flex', gap: '0.2rem' }}>
+                    <button onClick={startEdit} title="Edit word" style={{ background: 'none', border: 'none', color: 'var(--text-faint)', fontSize: '0.95rem', cursor: 'pointer', padding: '0.1rem 0.3rem' }}>✎</button>
+                    <button onClick={() => setPanel(null)} style={{ background: 'none', border: 'none', color: 'var(--text-faint)', fontSize: '1rem', cursor: 'pointer' }}>✕</button>
+                  </div>
+                </div>
+                <div style={{ color: 'var(--text-dim)', fontSize: '0.95rem', marginBottom: '0.8rem' }}>{panelWord.en}</div>
+                <span style={{
+                  display: 'inline-block', fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase',
+                  fontFamily: "'Cinzel',serif", padding: '0.2rem 0.5rem', borderRadius: 2, marginBottom: '1rem',
+                  background: (catColor[panelWord.cat] ?? '#aaa') + '22',
+                  color: catColor[panelWord.cat] ?? '#aaa',
+                  border: '1px solid ' + (catColor[panelWord.cat] ?? '#aaa') + '55',
+                }}>{panelWord.cat}</span>
+                {panelWord.builtFrom && (
+                  <div style={{ fontSize: '0.85rem', color: 'var(--text-dim)', marginBottom: '1rem', fontStyle: 'italic' }}>
+                    Built from: {panelWord.builtFrom}
+                  </div>
+                )}
+              </>
             )}
 
             <SectionLabel>Connections ({panelLinks.length})</SectionLabel>
@@ -396,4 +467,15 @@ const SectionLabel = ({ children }) => (
     fontFamily: "'Cinzel',serif", fontSize: '0.68rem', letterSpacing: '0.1em',
     textTransform: 'uppercase', color: 'var(--text-faint)', margin: '1rem 0 0.4rem',
   }}>{children}</div>
+)
+
+const PanelField = ({ label, children }) => (
+  <div style={{ marginBottom: '0.5rem' }}>
+    <label style={{
+      display: 'block', fontSize: '0.65rem', letterSpacing: '0.1em',
+      textTransform: 'uppercase', fontFamily: "'Cinzel',serif",
+      color: 'var(--text-faint)', marginBottom: '0.2rem',
+    }}>{label}</label>
+    {children}
+  </div>
 )

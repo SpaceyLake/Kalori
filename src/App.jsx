@@ -32,6 +32,10 @@ export default function App() {
     setNotes(prev => ({ ...prev, [wordId]: text }))
   }, [])
 
+  const updateWord = useCallback((updated) => {
+    setWords(prev => prev.map(w => w.id === updated.id ? updated : w))
+  }, [])
+
   const deleteWord = useCallback((wordId) => {
     setWords(prev => prev.filter(w => w.id !== wordId))
     setLinks(prev => prev.filter(l => l.source !== wordId && l.target !== wordId))
@@ -109,6 +113,7 @@ export default function App() {
               onAddLink={addLink}
               onDeleteLink={deleteLink}
               onSetNote={setNote}
+              onUpdateWord={updateWord}
               onDeleteWord={deleteWord}
             />
         }
